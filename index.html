@@ -1,0 +1,852 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" href="data:," />
+  <title>Portfolio Home</title>
+  <!--
+    Bundled fonts (Inter & Space Grotesk) are licensed under the SIL Open Font License, Version 1.1:
+    - Inter: Copyright 2020 The Inter Project Authors (https://github.com/rsms/inter)
+    - Space Grotesk: Copyright 2020 The Space Grotesk Project Authors (https://github.com/floriankarsten/space-grotesk)
+  -->
+  <style>
+    @font-face {
+      font-family: 'Inter';
+      font-style: normal;
+      font-weight: 400 500;
+      font-display: swap;
+      src: url('./fonts/inter-latin.woff2') format('woff2');
+    }
+
+    @font-face {
+      font-family: 'Space Grotesk';
+      font-style: normal;
+      font-weight: 500 700;
+      font-display: swap;
+      src: url('./fonts/space-grotesk-latin.woff2') format('woff2');
+    }
+
+    *, *::before, *::after {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html {
+      color-scheme: dark;
+      scroll-behavior: smooth;
+      background-color: #050607;
+      overscroll-behavior: none;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background-color: #050607;
+      color: #e8eaed;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Fixed full-viewport scroll animation canvas */
+    #canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* All portfolio content placed directly over the scroll animation */
+    .page {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      min-height: 100vh;
+      background: rgba(5, 6, 7, 0.34);
+    }
+
+    h1, h2, h3 {
+      font-family: 'Space Grotesk', sans-serif;
+      margin: 0;
+      color: #fff;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .wrap {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 0 40px;
+      box-sizing: border-box;
+    }
+
+    /* Header */
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      height: 84px;
+    }
+
+    .brand {
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 700;
+      font-size: 20px;
+      color: #fff;
+      text-shadow: 0 2px 16px rgba(0, 0, 0, 0.6);
+    }
+
+    .nav {
+      display: flex;
+      gap: 32px;
+      font-size: 15px;
+      color: #c8cdd4;
+      text-shadow: 0 2px 14px rgba(0, 0, 0, 0.65);
+    }
+
+    .nav a {
+      transition: color 0.2s ease;
+    }
+
+    .nav a:hover {
+      color: #fff;
+    }
+
+    .nav a.nav-contact {
+      color: #fff;
+    }
+
+    /* Hero */
+    .hero {
+      position: relative;
+      min-height: 700px;
+      display: flex;
+      align-items: center;
+    }
+
+    .hero-inner {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 26px;
+      padding: 40px 0;
+    }
+
+    .hero h1 {
+      font-size: clamp(46px, 6vw, 84px);
+      line-height: 1.02;
+      max-width: 640px;
+      letter-spacing: -0.02em;
+      text-shadow: 0 4px 28px rgba(0, 0, 0, 0.55);
+    }
+
+    .hero p {
+      margin: 0;
+      max-width: 480px;
+      color: #c8cdd4;
+      font-size: 18px;
+      line-height: 1.6;
+      text-shadow: 0 2px 18px rgba(0, 0, 0, 0.7);
+    }
+
+    .hero-actions {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    /* Sections */
+    .sec {
+      padding: 110px 0 20px;
+    }
+
+    .sec h2 {
+      font-size: clamp(34px, 4vw, 52px);
+      text-shadow: 0 3px 22px rgba(0, 0, 0, 0.6);
+    }
+
+    .eyebrow {
+      font-size: 13px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: #5CFF9D;
+      margin-bottom: 14px;
+      text-shadow: 0 2px 14px rgba(0, 0, 0, 0.75);
+    }
+
+    .hero .eyebrow {
+      margin: 0;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+      margin-top: 44px;
+    }
+
+    .card {
+      background: rgba(12, 14, 16, 0.58);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 16px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: border-color 0.25s ease, background-color 0.25s ease, transform 0.25s ease;
+    }
+
+    .card:hover {
+      border-color: rgba(92, 255, 157, 0.35);
+      background: rgba(12, 14, 16, 0.72);
+      transform: translateY(-2px);
+    }
+
+    .card h3 {
+      font-size: 22px;
+    }
+
+    .card p {
+      margin: 0;
+      color: #b8bec6;
+      font-size: 15px;
+      line-height: 1.55;
+    }
+
+    .shot {
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      background: rgba(21, 23, 26, 0.62);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #8a9099;
+      font-size: 13px;
+    }
+
+    .meta {
+      font-size: 12px;
+      color: #9ba1aa;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-top: 8px;
+    }
+
+    .lnk {
+      color: #5CFF9D;
+      font-size: 14px;
+      font-weight: 500;
+      margin-top: 6px;
+      display: inline-block;
+      transition: opacity 0.2s ease;
+    }
+
+    .lnk:hover {
+      opacity: 0.85;
+    }
+
+    .lnk span {
+      display: inline-block;
+      transition: transform 0.2s ease;
+    }
+
+    .lnk:hover span,
+    .post:hover .lnk span {
+      transform: translateX(4px);
+    }
+
+    .ai {
+      padding: 28px;
+      gap: 14px;
+    }
+
+    .gh {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      color: #b8bec6;
+      font-size: 14px;
+    }
+
+    .tags {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .tag {
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.03);
+      border-radius: 99px;
+      padding: 4px 12px;
+      font-size: 12px;
+      color: #cfd4db;
+    }
+
+    /* Blog */
+    .blog-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    .posts {
+      margin-top: 36px;
+    }
+
+    .post {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding: 28px 0;
+      border-top: 1px solid rgba(255, 255, 255, 0.14);
+      transition: border-color 0.25s ease;
+    }
+
+    .post:hover {
+      border-top-color: rgba(92, 255, 157, 0.4);
+    }
+
+    .post h3 {
+      font-size: 26px;
+      text-shadow: 0 2px 18px rgba(0, 0, 0, 0.65);
+    }
+
+    .post p {
+      margin: 0;
+      color: #c8cdd4;
+      font-size: 15px;
+      line-height: 1.55;
+      max-width: 640px;
+      text-shadow: 0 2px 16px rgba(0, 0, 0, 0.75);
+    }
+
+    .post .meta {
+      text-shadow: 0 2px 12px rgba(0, 0, 0, 0.75);
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-block;
+      padding: 14px 26px;
+      border-radius: 99px;
+      font-weight: 500;
+      font-size: 15px;
+      white-space: nowrap;
+      transition: transform 0.2s ease, opacity 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .btn:hover {
+      transform: translateY(-1px);
+    }
+
+    .btn-primary {
+      background: #5CFF9D;
+      color: #050607;
+    }
+
+    .btn-primary:hover {
+      opacity: 0.92;
+    }
+
+    .btn-secondary {
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(12, 14, 16, 0.45);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      color: #fff;
+    }
+
+    .btn-secondary:hover {
+      border-color: rgba(255, 255, 255, 0.45);
+      background: rgba(12, 14, 16, 0.65);
+    }
+
+    /* Contact & Footer */
+    .contact-sec {
+      padding-bottom: 90px;
+    }
+
+    .cta-box {
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 24px;
+      padding: 64px;
+      background: rgba(12, 14, 16, 0.62);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 40px;
+    }
+
+    .cta-box h2 {
+      font-size: clamp(32px, 3.6vw, 48px);
+      max-width: 560px;
+      line-height: 1.1;
+      text-shadow: none;
+    }
+
+    .footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 20px;
+      flex-wrap: wrap;
+      margin-top: 40px;
+      color: #9ba1aa;
+      font-size: 14px;
+      text-shadow: 0 2px 12px rgba(0, 0, 0, 0.75);
+    }
+
+    /* Responsive adjustments */
+    @media (max-width: 960px) {
+      .grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .cta-box {
+        flex-direction: column;
+        align-items: flex-start;
+        padding: 40px;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .wrap {
+        padding: 0 20px;
+      }
+
+      .nav {
+        gap: 18px;
+        font-size: 14px;
+      }
+
+      .hero {
+        min-height: 580px;
+      }
+
+      .sec {
+        padding: 80px 0 16px;
+      }
+
+      .grid {
+        grid-template-columns: 1fr;
+      }
+
+      .cta-box {
+        padding: 32px 24px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="canvas"></canvas>
+
+  <div class="page">
+    <header class="wrap topbar">
+      <span class="brand">[YOUR NAME]</span>
+      <nav class="nav">
+        <a href="#web">Websites</a>
+        <a href="#ai">AI Projects</a>
+        <a href="#blog">Blog</a>
+        <a href="#contact" class="nav-contact">Contact</a>
+      </nav>
+    </header>
+
+    <section class="hero">
+      <div class="wrap hero-inner">
+        <div class="eyebrow">Web Developer · AI Engineer</div>
+        <h1>I build websites and intelligent systems.</h1>
+        <p>[ONE-LINE INTRO: what you build, and for whom.]</p>
+        <div class="hero-actions">
+          <a href="#web" class="btn btn-primary">View my work</a>
+          <a href="#contact" class="btn btn-secondary">Get in touch</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="wrap sec" id="web">
+      <div class="eyebrow">01 · Websites</div>
+      <h2>Selected web projects</h2>
+      <div class="grid">
+        <div class="card">
+          <div class="shot">Screenshot</div>
+          <div class="meta">01 / Website</div>
+          <h3>[Project name]</h3>
+          <p>[Short description, stack and your role.]</p>
+          <a href="#" class="lnk">Visit site <span>→</span></a>
+        </div>
+        <div class="card">
+          <div class="shot">Screenshot</div>
+          <div class="meta">02 / Website</div>
+          <h3>[Project name]</h3>
+          <p>[Short description, stack and your role.]</p>
+          <a href="#" class="lnk">Visit site <span>→</span></a>
+        </div>
+        <div class="card">
+          <div class="shot">Screenshot</div>
+          <div class="meta">03 / Website</div>
+          <h3>[Project name]</h3>
+          <p>[Short description, stack and your role.]</p>
+          <a href="#" class="lnk">Visit site <span>→</span></a>
+        </div>
+      </div>
+    </section>
+
+    <section class="wrap sec" id="ai">
+      <div class="eyebrow">02 · Artificial Intelligence</div>
+      <h2>AI projects on GitHub</h2>
+      <div class="grid">
+        <div class="card ai">
+          <div class="gh">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#5CFF9D" stroke-width="1.6" aria-hidden="true">
+              <path d="M9 19c-4 1.2-4-2-6-2m12 4v-3.5c0-1 .1-1.4-.5-2 2.7-.3 5.5-1.3 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1-.3-3.4 1.3a11.6 11.6 0 0 0-6 0C6.8 2.8 5.8 3.1 5.8 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4.4 9.5c0 4.6 2.8 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"></path>
+            </svg>
+            <span>github.com/[username]</span>
+          </div>
+          <h3>[AI project name]</h3>
+          <p>[What it does, the problem it solves, and the model or approach.]</p>
+          <div class="tags">
+            <span class="tag">Python</span>
+            <span class="tag">LLM</span>
+            <span class="tag">[Tool]</span>
+          </div>
+          <a href="#" class="lnk">View on GitHub <span>→</span></a>
+        </div>
+
+        <div class="card ai">
+          <div class="gh">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#5CFF9D" stroke-width="1.6" aria-hidden="true">
+              <path d="M9 19c-4 1.2-4-2-6-2m12 4v-3.5c0-1 .1-1.4-.5-2 2.7-.3 5.5-1.3 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1-.3-3.4 1.3a11.6 11.6 0 0 0-6 0C6.8 2.8 5.8 3.1 5.8 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4.4 9.5c0 4.6 2.8 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"></path>
+            </svg>
+            <span>github.com/[username]</span>
+          </div>
+          <h3>[AI project name]</h3>
+          <p>[What it does, the problem it solves, and the model or approach.]</p>
+          <div class="tags">
+            <span class="tag">PyTorch</span>
+            <span class="tag">RAG</span>
+            <span class="tag">[Tool]</span>
+          </div>
+          <a href="#" class="lnk">View on GitHub <span>→</span></a>
+        </div>
+
+        <div class="card ai">
+          <div class="gh">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#5CFF9D" stroke-width="1.6" aria-hidden="true">
+              <path d="M9 19c-4 1.2-4-2-6-2m12 4v-3.5c0-1 .1-1.4-.5-2 2.7-.3 5.5-1.3 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1-.3-3.4 1.3a11.6 11.6 0 0 0-6 0C6.8 2.8 5.8 3.1 5.8 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4.4 9.5c0 4.6 2.8 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"></path>
+            </svg>
+            <span>github.com/[username]</span>
+          </div>
+          <h3>[AI project name]</h3>
+          <p>[What it does, the problem it solves, and the model or approach.]</p>
+          <div class="tags">
+            <span class="tag">Agents</span>
+            <span class="tag">API</span>
+            <span class="tag">[Tool]</span>
+          </div>
+          <a href="#" class="lnk">View on GitHub <span>→</span></a>
+        </div>
+      </div>
+    </section>
+
+    <section class="wrap sec" id="blog">
+      <div class="blog-head">
+        <div>
+          <div class="eyebrow">03 · Blog</div>
+          <h2>Latest writing</h2>
+        </div>
+        <a href="#" class="lnk">All articles <span>→</span></a>
+      </div>
+      <div class="posts">
+        <a href="#" class="post">
+          <div class="meta">[DATE] · [X] min read</div>
+          <h3>[Article title]</h3>
+          <p>[Two-line summary of the article.]</p>
+          <span class="lnk">Read article <span>→</span></span>
+        </a>
+        <a href="#" class="post">
+          <div class="meta">[DATE] · [X] min read</div>
+          <h3>[Article title]</h3>
+          <p>[Two-line summary of the article.]</p>
+          <span class="lnk">Read article <span>→</span></span>
+        </a>
+        <a href="#" class="post">
+          <div class="meta">[DATE] · [X] min read</div>
+          <h3>[Article title]</h3>
+          <p>[Two-line summary of the article.]</p>
+          <span class="lnk">Read article <span>→</span></span>
+        </a>
+      </div>
+    </section>
+
+    <section class="wrap sec contact-sec" id="contact">
+      <div class="cta-box">
+        <h2>Have a project or an idea? Let's talk.</h2>
+        <a href="#" class="btn btn-primary">[email@domain.com]</a>
+      </div>
+      <footer class="footer">
+        <span>© 2026 [YOUR NAME]</span>
+        <span>GitHub · LinkedIn · Telegram</span>
+      </footer>
+    </section>
+  </div>
+
+  <script>
+    (() => {
+      const FRAME_COUNT = 241;
+      const FRAME_DIR = './Swap_face_in_video_09de94e8-jpg-frames/ezgif-frame-';
+      const FRAME_EXT = '.jpg';
+
+      // Frame-rate independent smooth damping across full portfolio scroll
+      const SMOOTHING = 7.5;
+      // Protects headroom when viewport is wider than 16:9
+      const WIDE_VERTICAL_ANCHOR = 0.12;
+
+      const canvas = document.getElementById('canvas');
+      const ctx = canvas.getContext('2d', { alpha: false });
+      const frames = new Array(FRAME_COUNT).fill(null);
+
+      let targetFrame = 0;
+      let currentFrame = 0;
+      let lastDrawnIndex = -1;
+      let lastDrawWidth = 0;
+      let lastDrawHeight = 0;
+      let rafId = null;
+      let lastTime = 0;
+
+      function frameUrl(index) {
+        return `${FRAME_DIR}${String(index + 1).padStart(3, '0')}${FRAME_EXT}`;
+      }
+
+      function getScrollProgress() {
+        const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+        if (maxScroll <= 0) return 0;
+        const p = window.scrollY / maxScroll;
+        return p < 0 ? 0 : p > 1 ? 1 : p;
+      }
+
+      function findNearestLoaded(index) {
+        if (frames[index]) return index;
+        for (let offset = 1; offset < FRAME_COUNT; offset++) {
+          const prev = index - offset;
+          if (prev >= 0 && frames[prev]) return prev;
+          const next = index + offset;
+          if (next < FRAME_COUNT && frames[next]) return next;
+        }
+        return -1;
+      }
+
+      function drawCover(img) {
+        const cw = canvas.width;
+        const ch = canvas.height;
+        const iw = img.width;
+        const ih = img.height;
+        if (!cw || !ch || !iw || !ih) return;
+
+        const canvasRatio = cw / ch;
+        const imgRatio = iw / ih;
+
+        let drawW, drawH, offsetX, offsetY;
+        if (canvasRatio > imgRatio) {
+          drawW = cw;
+          drawH = cw / imgRatio;
+          offsetX = 0;
+          offsetY = (ch - drawH) * WIDE_VERTICAL_ANCHOR;
+        } else {
+          drawH = ch;
+          drawW = ch * imgRatio;
+          offsetX = (cw - drawW) * 0.5;
+          offsetY = 0;
+        }
+
+        ctx.drawImage(img, offsetX, offsetY, drawW, drawH);
+      }
+
+      function renderFrame(requestedIndex, force = false) {
+        const clamped = Math.max(0, Math.min(FRAME_COUNT - 1, requestedIndex));
+        const idx = findNearestLoaded(clamped);
+        if (idx === -1) return;
+
+        if (
+          !force &&
+          idx === lastDrawnIndex &&
+          canvas.width === lastDrawWidth &&
+          canvas.height === lastDrawHeight
+        ) {
+          return;
+        }
+
+        drawCover(frames[idx]);
+        lastDrawnIndex = idx;
+        lastDrawWidth = canvas.width;
+        lastDrawHeight = canvas.height;
+      }
+
+      function resizeCanvas() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const cssWidth = canvas.clientWidth || document.documentElement.clientWidth;
+        const cssHeight = canvas.clientHeight || window.innerHeight;
+        const width = Math.max(1, Math.round(cssWidth * dpr));
+        const height = Math.max(1, Math.round(cssHeight * dpr));
+
+        if (canvas.width !== width || canvas.height !== height) {
+          canvas.width = width;
+          canvas.height = height;
+          ctx.imageSmoothingEnabled = true;
+          ctx.imageSmoothingQuality = 'high';
+          if (lastDrawnIndex === -1) {
+            ctx.fillStyle = '#050607';
+            ctx.fillRect(0, 0, width, height);
+          }
+          lastDrawnIndex = -1;
+        }
+
+        targetFrame = getScrollProgress() * (FRAME_COUNT - 1);
+        renderFrame(Math.round(currentFrame), true);
+      }
+
+      function tick(now) {
+        const dt = lastTime ? Math.min((now - lastTime) / 1000, 0.05) : 1 / 60;
+        lastTime = now;
+
+        const diff = targetFrame - currentFrame;
+        if (Math.abs(diff) < 0.01) {
+          currentFrame = targetFrame;
+          renderFrame(Math.round(currentFrame));
+          rafId = null;
+          lastTime = 0;
+          return;
+        }
+
+        const alpha = 1 - Math.exp(-SMOOTHING * dt);
+        currentFrame += diff * alpha;
+        renderFrame(Math.round(currentFrame));
+        rafId = requestAnimationFrame(tick);
+      }
+
+      function startLoop() {
+        if (rafId === null) {
+          lastTime = 0;
+          rafId = requestAnimationFrame(tick);
+        }
+      }
+
+      function onScroll() {
+        targetFrame = getScrollProgress() * (FRAME_COUNT - 1);
+        startLoop();
+      }
+
+      async function loadFrame(index) {
+        const url = frameUrl(index);
+        try {
+          if (typeof createImageBitmap === 'function') {
+            const response = await fetch(url);
+            if (!response.ok) throw new Error(`HTTP ${response.status}`);
+            const blob = await response.blob();
+            frames[index] = await createImageBitmap(blob);
+          } else {
+            const img = new Image();
+            img.decoding = 'async';
+            img.src = url;
+            await img.decode();
+            frames[index] = img;
+          }
+        } catch {
+          await new Promise((resolve) => {
+            const img = new Image();
+            img.onload = () => {
+              frames[index] = img;
+              resolve();
+            };
+            img.onerror = resolve;
+            img.src = url;
+          });
+        }
+
+        const desired = Math.round(currentFrame);
+        if (
+          index === desired ||
+          lastDrawnIndex === -1 ||
+          Math.abs(index - desired) < Math.abs(lastDrawnIndex - desired)
+        ) {
+          renderFrame(desired, true);
+        }
+      }
+
+      function buildLoadOrder(initialIndex) {
+        const order = [];
+        const seen = new Uint8Array(FRAME_COUNT);
+        const push = (i) => {
+          if (i >= 0 && i < FRAME_COUNT && !seen[i]) {
+            seen[i] = 1;
+            order.push(i);
+          }
+        };
+
+        push(initialIndex);
+        push(0);
+        for (let i = 1; i <= 15; i++) push(initialIndex + i);
+        for (let i = 1; i <= 5; i++) push(initialIndex - i);
+        for (const step of [8, 4, 2, 1]) {
+          for (let i = 0; i < FRAME_COUNT; i += step) push(i);
+        }
+        return order;
+      }
+
+      function preloadFrames(initialIndex) {
+        const queue = buildLoadOrder(initialIndex);
+        let cursor = 0;
+        const CONCURRENCY = 6;
+
+        async function worker() {
+          while (cursor < queue.length) {
+            const idx = queue[cursor++];
+            await loadFrame(idx);
+          }
+        }
+
+        const first = queue[cursor++];
+        loadFrame(first).then(() => {
+          for (let i = 0; i < CONCURRENCY; i++) {
+            worker();
+          }
+        });
+      }
+
+      const initialProgress = getScrollProgress();
+      targetFrame = initialProgress * (FRAME_COUNT - 1);
+      currentFrame = targetFrame;
+
+      resizeCanvas();
+      preloadFrames(Math.round(currentFrame));
+
+      window.addEventListener('scroll', onScroll, { passive: true });
+      window.addEventListener('resize', resizeCanvas, { passive: true });
+
+      if (typeof ResizeObserver === 'function') {
+        new ResizeObserver(() => {
+          targetFrame = getScrollProgress() * (FRAME_COUNT - 1);
+          startLoop();
+        }).observe(document.body);
+      }
+    })();
+  </script>
+</body>
+</html>
